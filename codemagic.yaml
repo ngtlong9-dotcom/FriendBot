@@ -1,0 +1,12 @@
+workflows:
+  android-workflow:
+    name: Build Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    scripts:
+      - name: Cấp quyền thực thi Gradle
+        script: chmod +x gradlew
+      - name: Biên dịch file APK
+        script: ./gradlew assembleDebug
+    artifacts:
+      - app/build/outputs/**/*.apk
