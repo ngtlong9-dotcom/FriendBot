@@ -4,9 +4,25 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     scripts:
-      - name: Cấp quyền thực thi Gradle
-        script: chmod +x gradlew
-      - name: Biên dịch file APK
-        script: ./gradlew assembleDebug
+      - name: Tự động tìm thư mục và biên dịch APK
+        script: |
+          if [ -f "pubspec.yaml" ]; then
+            flutter pub get
+            flutter build apk --release
+          elif [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            SUBDIR=$(find . -maxdepth 2 -name "pubspec.yaml" -exec dirname {} \; | head -n 1)
+            if [ -n "$SUBDIR" ]; then
+              cd "$SUBDIR"
+              flutter pub get
+              flutter build apk --release
+            else
+              echo "Danh sach thu muc hien tai:"
+              ls -la
+              exit 1
+            fi
+          fi
     artifacts:
-      - app/build/outputs/**/*.apk
+      - "**/*.apk"
